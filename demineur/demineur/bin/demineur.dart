@@ -1,16 +1,8 @@
 import 'dart:io';
+import 'dart:math';
 
-void afficherGrille(int largeurGrille, int hauteurGrille, List<int> grille) {
-  stdout.writeln("      a   b   c   d   e   f   g   h");
-  stdout.writeln("    --------------------------------");
-  var numcol += 1;
-  for (var i = 0; i < grille.length; i++) {
-    stdout.write("| X ");
-    if (i % largeurGrille == largeurGrille - 1) {
-      stdout.writeln("|\n    -------------------------------\n");
-    }
-  }
-}
+import 'package:ansicolor/ansicolor.dart';
+import 'package:demineur/demineur.dart';
 
 void main(List<String> arguments) {
   var execution = true;
@@ -18,23 +10,48 @@ void main(List<String> arguments) {
   int largeurGrille = 8;
   int hauteurGrille = 8;
   int tailleGrille = largeurGrille * hauteurGrille;
+  int nombreMines = 5;
 
-  var grille = List<int>.generate(tailleGrille, (i) => 0);
+  // TODO initialiser la grille
+
+  final penVert = AnsiPen()..green();
+
+  var grille = genererGrille(largeurGrille, hauteurGrille, nombreMines);
+  var cellulesActives = List<bool>.generate(tailleGrille, (i) => false);
 
   while (execution) {
     stdout.write('\x1B[2J\x1B[0;0H');
-    print("-=-=-=-=-=-=-=-=-=-=");
-    print("-     DEMINEUR     -");
-    print("-=-=-=-=-=-=-=-=-=-=");
-    // TODO afficher le dernier coup joue ou un  message d'erreur ou le message 
+    print("-=-=-=-=-=-=-=-=-=-=-");
+    print("-      DEMINEUR     -");
+    print("-=-=-=-=-=-=-=-=-=-=-");
+    // TODO afficher le dernier coup joué ou un message d'erreur ou le message de Game Over
     if (choixUtilisateur != null) {
-      print("dernier coup: ${(choixUtilisateur)}");
+      print("dernier coup: ${penVert(choixUtilisateur)}");
     }
-    afficherGrille(largeurGrille, hauteurGrille, grille);
+    afficherGrille(largeurGrille, hauteurGrille, grille, cellulesActives);
     // TODO informer l'utilisateur qu'il peut jouer
-    stdout.write("Saisissez vootre coup(cl) ou q pour quitter:");
+    stdout.write(penVert("Saisissez votre coup (cl) ou q pour quitter: "));
     choixUtilisateur = stdin.readLineSync();
     choixUtilisateur = choixUtilisateur?.toLowerCase();
-    execution =choixUtilisateur != "q";
+    if (choixUtilisateur == null) {
+      print("erreur");
+      continue;
+    }
+    execution = choixUtilisateur != "q";
+
+    if (choixUtilisateur.length < 2) {
+      stdout.writeln("[Erreur]: choix invalide");
+      continue;
+    }
+
+    var col = choixUtilisateur.codeUnitAt(0) - 97;
+    var ligne = int.parse(choixUtilisateur[1]) - 1;
+    var index = ligne * largeurGrille + col;
+
+    if (index > tailleGrille) {
+      stdout.writeln("[Erreur]: choix invalide");
+      continue;
+    }
+    cellulesActives[index] = true;
   }
 }
